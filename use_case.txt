@@ -1,0 +1,135 @@
+RETAIL ANALYSIS
+    - RETAIL DATASETS
+        -- orders.csv
+        -- customers.csv
+
+Problem statement: I want to find the number of closed orders for each state.
+
+Solution:
+1. create orders dataframe.
+2. create customers dataframe.
+3. filter the orders DF based on order_status.
+4. join the orders_filtered with customers based on customer_id.
+5. do group by state and do aggregation.
+
+
+IMPORTANT: How to structure it in IDE as a project:
+
+STEP 1: pipenv install pyspark
+
+D- structure
+    D-- Configs
+        F-- application.conf customers.file.path = /user/Desktop...
+            [project level config: file path etc]
+        F-- pyspark.conf [spark level conf like executor cores, executor memory, application name etc]
+    D-- lib
+        F-- ConfigReader.py [to read config files]
+        F-- DataReader.py [to create dataframes]
+        F-- DataManipulation.py [all the pyspark transformations]
+        F-- Utils.py [creating spark session]
+    D-- data
+        F-- orders.csv
+        F-- customers.csv
+**  F-- application_main.py [entry point for the application]  **
+    F-- pipfile
+    F-- pipfile.lock
+
+
+UNIT TESTING:
+
+    Testing small piece/ snippet of code.
+    If we have written out code in a modular way, then we can test each function seprately.
+
+    framework used: PyTest framework [as part of best practices].
+
+HOW TO INSTALL PYTEST?
+- pipenv install pytest
+We want to identify which functions we want to test. 
+
+TO TEST:
+=> read_customers_df   - 12435
+=> read_orders_df      - 68883
+=> filter_closed_orders()  - 7556
+=> get_app_config()        - check if we are reading it properly or not. 
+
+We have to create a new file where we have to write the unit tests.
+In pytest, the file name where we write the unit test cases, should start with TEST.
+eg. test_retail_proj.py 
+
+to run the unit testing cases:
+python -m pytest
+
+The setup should be done as part of FIXTURE and should not go in the test case.
+
+write fixtures in the file:
+    conftest.py
+
+
+1. setup - fixtures
+2. do unit testing - define unit test
+3. teardown - releasing the resources.
+
+To see the list of fixtures:
+    python -m pytest --fixtures
+
+I want to write another test case, and I want to determine if 
+count_orders_state is doing aggregation and count correctly or not.
+
+count_orders_state(customers_df)
+
+
+
+TOPIC: MARKERS
+---------------
+
+Let's say we have 100 test cases.
+
+40 are test the transformations. we can mark it as transformations.
+eg. @pytest.mark.transformation
+
+python -m pytest -m transformation
+This would run only the test cases where we have used the decorator.
+Log: collected 5 items / 3 deselected / 2 selected
+
+after marking we should have a pytest.ini file
+
+To see the list of markers:
+    python -m pytest --markers
+
+To run all functions except for the transformation:
+    python -m pytest -m "not transformation"
+
+To skip a test case:
+    @pytest.mark.skip(reason="Work in progress")
+
+
+LECTURE :
+Parameterized Generic Test Cases
+
+
+GIT:
+step 1 - create a repo in github
+step 2 - clone the repo locally
+    git clone https://github.com/verain1/lending-club-proj-DE.git
+
+
+origin is where we cloned the repo from.
+
+if I add a new file, it is shown as untracked.
+If I modify an existing file, it is shown as modified.
+
+whenever we make changes, these are not saved by default.
+
+Modify file -> unstaged -> Stage -> Commit.
+
+1. make changes [add new files/ make changes to existing ones]  -> UNSTAGED
+2. We have to stage the changes.
+3. WE need to commit the staged changes.
+4. Push the commited changes to the github repo.
+
+1. -> To stage all the files: git add . / git add <filename>
+2. -> To commit: git commit -m "Making changes to the readme and added a new transformation file"
+3. git push origin main
+   push means -> from local to github
+   origin -> repo from where we have cloned. shortcut to the entire URL.
+   main -> branch
