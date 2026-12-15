@@ -1,33 +1,68 @@
+
 pipeline {
     agent any
 
     environment {
         LABS = credentials('labcreds')
+        PIPENV_VENV_IN_PROJECT = '1'
     }
 
     stages {
+
         stage('Build') {
             steps {
-                sh 'pip3 install --user pipenv'
-                sh '/var/lib/jenkins/.local/bin/pipenv --rm || exit 0'
-                sh '/var/lib/jenkins/.local/bin/pipenv install'
+                echo 'Installing project dependencies...'
+
+                sh '''
+                    python3 --version
+                    /var/lib/jenkins/.local/bin/pipenv --version
+                    /var/lib/jenkins/.local/bin/pipenv install
+                '''
             }
         }
+
         stage('Test') {
             steps {
-                sh '/var/lib/jenkins/.local/bin/pipenv run pytest'
+                echo 'Running Pytest...'
+
+                sh '''
+                    /var/lib/jenkins/.local/bin/pipenv run pytest -v
+                '''
             }
         }
+
         stage('Package') {
             steps {
-                sh 'zip -r retailproject.zip .'
+                echo 'Creating project ZIP...'
+
+                sh '''
+                    zip -r retailproject.zip . \
+                    -x ".git/*" ".venv/*" "retailproject.zip"
+                '''
             }
         }
+
         stage('Deploy') {
             steps {
-                sh 'sshpass -p $LABS_PSW scp -o StrictHostKeyChecking=no -r .
-                $LABS_USR@g02.itversity.com:/home/itv026543/retailproject'
+                echo 'Uploading project to remote server...'
+
+                sh '''
+                    SSHPASS="$LABS_PSW" sshpass -e scp \
+                    -o StrictHostKeyChecking=accept-new \
+                    retailproject.zip \
+                    "$LABS_USR@g02.itversity.com:/home/itv026543/retailproject/"
+                '''
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline execution failed. Check Console Output.'
         }
     }
 }
