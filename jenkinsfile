@@ -15,8 +15,8 @@ pipeline {
 
             sh '''
                 python3 --version
-                /var/lib/jenkins/.local/bin/pipenv --version
-                /var/lib/jenkins/.local/bin/pipenv install
+                /var/lib/jenkins/.local/bin/pipenv \
+                --python /usr/bin/python3.10 install
             '''
         }
     }
