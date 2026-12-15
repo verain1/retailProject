@@ -9,18 +9,17 @@ pipeline {
 
     stages {
 
-        stage('Build') {
-            steps {
-                echo 'Installing project dependencies...'
+    stage('Build') {
+        steps {
+            echo 'Installing project dependencies...'
 
-                sh '''
-                    python3 --version
-                    /var/lib/jenkins/.local/bin/pipenv --version
-                    /var/lib/jenkins/.local/bin/pipenv install
-                '''
-            }
+            sh '''
+                python3 --version
+                /var/lib/jenkins/.local/bin/pipenv --version
+                /var/lib/jenkins/.local/bin/pipenv install
+            '''
         }
-
+    }
         stage('Test') {
             steps {
                 echo 'Running Pytest...'
